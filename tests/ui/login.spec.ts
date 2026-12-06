@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/ui.fixtures';
 import { env } from '../../config/env';
+import { InventoryPage } from '../../pages/InventoryPage';
 
 const { username: validUsername, password: validPassword } = env.uiUser;
 
@@ -64,4 +65,23 @@ test.describe('Login with invalid data', () => {
       await expect(loginPage.loginButton).toBeVisible();
     });
   }
+
+  test.describe('Login with valid data', () => {
+    test(
+      'logs the user in and shows the products page',
+      { tag: '@smoke' },
+      async ({ page, loginPage }) => {
+        // Arrange: open the login page (the user is NOT logged in).
+        await loginPage.goto();
+
+        // Act: log in with valid credentials.
+        await loginPage.login(validUsername, validPassword);
+
+        // Assert: we were let in and the products page is shown.
+        const inventoryPage = new InventoryPage(page);
+        await expect(page).toHaveURL('/inventory.html');
+        await expect(inventoryPage.title).toHaveText('Products');
+      },
+    );
+  });
 });
